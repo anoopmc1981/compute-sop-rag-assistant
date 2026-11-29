@@ -2,7 +2,7 @@
 
 **AI-powered Retrieval-Augmented Generation (RAG) system for troubleshooting IT operations issues using AWS Bedrock, powered by infrastructure as code.**
 
-![Architecture Overview](docs/ARCHITECTURE.md)
+See [Architecture Overview](ARCHITECTURE.md) for system design details.
 
 ---
 

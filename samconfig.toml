@@ -18,3 +18,4 @@ stack_name = "sop-rag-poc"
 s3_bucket = "aws-sam-cli-managed-default-samclisourcebucket"
 s3_prefix = "sop-rag-deployment"
 signing_profiles = []
+

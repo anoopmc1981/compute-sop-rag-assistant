@@ -155,12 +155,7 @@ jobs:
           sam deploy \
             --stack-name sop-rag-dev \
             --region ${{ env.AWS_REGION }} \
-            --parameter-overrides \
-              Environment=dev \
-              SOPBucketName=sop-rag-docs-dev \
-              VectorBucketName=sop-rag-vectors-dev \
-              FrontendBucketName=sop-rag-frontend-dev \
-              LogRetentionDays=7 \
+            --parameter-overrides ParameterKey=Environment,ParameterValue=dev ParameterKey=SOPBucketName,ParameterValue=sop-rag-docs-dev ParameterKey=VectorBucketName,ParameterValue=sop-rag-vectors-dev ParameterKey=FrontendBucketName,ParameterValue=sop-rag-frontend-dev ParameterKey=LogRetentionDays,ParameterValue=7 \
             --capabilities CAPABILITY_IAM \
             --no-confirm-changeset \
             --no-fail-on-empty-changeset
@@ -250,12 +245,7 @@ jobs:
           sam deploy \
             --stack-name sop-rag-poc \
             --region ${{ env.AWS_REGION }} \
-            --parameter-overrides \
-              Environment=poc \
-              SOPBucketName=sop-rag-docs \
-              VectorBucketName=sop-rag-vectors \
-              FrontendBucketName=sop-rag-frontend \
-              LogRetentionDays=30 \
+            --parameter-overrides ParameterKey=Environment,ParameterValue=poc ParameterKey=SOPBucketName,ParameterValue=sop-rag-docs ParameterKey=VectorBucketName,ParameterValue=sop-rag-vectors ParameterKey=FrontendBucketName,ParameterValue=sop-rag-frontend ParameterKey=LogRetentionDays,ParameterValue=30 \
             --capabilities CAPABILITY_IAM \
             --confirm-changeset \
             --no-fail-on-empty-changeset

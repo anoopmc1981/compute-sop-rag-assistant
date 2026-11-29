@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOP RAG Assistant - IT Operations</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        .header {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        /* Chat Interface */
+        .chat-box {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+            min-height: 400px;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px 12px 0 0;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 10px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message.assistant {
+            justify-content: flex-start;
+        }
+
+        .message-content {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            word-wrap: break-word;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 18px 18px 4px 18px;
+        }
+
+        .message.assistant .message-content {
+            background: #f0f0f0;
+            color: #333;
+            border-radius: 18px 18px 18px 4px;
+        }
+
+        .message.error .message-content {
+            background: #fee;
+            color: #c33;
+            border-left: 4px solid #c33;
+        }
+
+        .message.info .message-content {
+            background: #efe;
+            color: #3c3;
+            border-left: 4px solid #3c3;
+        }
+
+        .citations {
+            background: #f9f9f9;
+            padding: 12px;
+            border-left: 3px solid #667eea;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            border-radius: 4px;
+        }
+
+        .citation-item {
+            margin: 6px 0;
+            padding: 4px 0;
+        }
+
+        .citation-item strong {
+            color: #667eea;
+        }
+
+        .feedback-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            justify-self: flex-end;
+        }
+
+        .feedback-btn {
+            background: none;
+            border: 1px solid #ddd;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .feedback-btn:hover {
+            background: #f5f5f5;
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .feedback-btn.up {
+            color: #3c3;
+        }
+
+        .feedback-btn.down {
+            color: #c33;
+        }
+
+        .input-area {
+            padding: 15px;
+            border-top: 1px solid #eee;
+            background: white;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Filters Panel */
+        .filters-panel {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 20px;
+        }
+
+        .filter-group {
+            margin-bottom: 20px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .filter-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .filter-group select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .admin-section {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .admin-section h3 {
+            margin-bottom: 10px;
+            color: #856404;
+        }
+
+        .admin-btn {
+            width: 100%;
+            margin-top: 8px;
+            padding: 10px;
+            background: #ffc107;
+            color: #333;
+        }
+
+        .admin-btn:hover {
+            background: #ffb300;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .status-badge.indexed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-badge.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .message-content {
+                max-width: 95%;
+            }
+
+            .chat-box {
+                height: 500px;
+            }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            border-radius: 8px;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-body textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .modal-footer button {
+            padding: 10px 20px;
+        }
+
+        .modal-footer button.cancel {
+            background: #ddd;
+            color: #333;
+        }
+
+        .modal-footer button.cancel:hover {
+            background: #ccc;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 SOP RAG Assistant</h1>
+            <p>AI-powered IT Operations Support - Ask for troubleshooting help</p>
+        </div>
+
+        <!-- Chat Interface -->
+        <div class="chat-box">
+            <div class="chat-header">
+                💬 Ask a Question
+                <span class="status-badge" id="auth-status">Loading...</span>
+            </div>
+            <div class="chat-messages" id="messagesContainer">
+                <div class="message info">
+                    <div class="message-content">
+                        Welcome! Ask me about troubleshooting AD, Windows, Linux, or VMware issues. I'll provide answers based on the latest SOPs.
+                    </div>
+                </div>
+            </div>
+            <div class="input-area">
+                <div class="input-group">
+                    <input 
+                        type="text" 
+                        id="questionInput" 
+                        placeholder="e.g., 'How do I troubleshoot Active Directory replication failures?'"
+                        onkeypress="handleKeyPress(event)"
+                    >
+                    <button onclick="askQuestion()" id="sendBtn">Send</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters & Admin Panel -->
+        <div class="filters-panel">
+            <div class="filter-group">
+                <label for="categoryFilter">📂 Category</label>
+                <select id="categoryFilter">
+                    <option value="">All Categories</option>
+                    <option value="Active Directory">Active Directory</option>
+                    <option value="Windows">Windows Server</option>
+                    <option value="Linux">Linux</option>
+                    <option value="VMware">VMware</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="platformFilter">🖥️ Platform</label>
+                <select id="platformFilter">
+                    <option value="">All Platforms</option>
+                    <option value="AD">Active Directory</option>
+                    <option value="Windows">Windows</option>
+                    <option value="Linux">Linux</option>
+                    <option value="VMware">VMware</option>
+                </select>
+            </div>
+
+            <div id="adminSection" class="admin-section" style="display:none;">
+                <h3>🔐 Admin Functions</h3>
+                <button class="admin-btn" onclick="openAdminPanel()">📋 View Documents</button>
+                <button class="admin-btn" onclick="openUploadModal()">📤 Upload New SOP</button>
+            </div>
+
+            <div class="filter-group">
+                <button onclick="logout()" style="width: 100%; margin-top: 20px; background: #dc3545;">
+                    🚪 Logout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Modal -->
+    <div id="feedbackModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">How helpful was this answer?</div>
+            <div class="modal-body">
+                <textarea id="feedbackComments" placeholder="Optional: Tell us why..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="cancel" onclick="closeFeedbackModal()">Cancel</button>
+                <button onclick="submitFeedback('thumbs_down')" class="down">👎 Not Helpful</button>
+                <button onclick="submitFeedback('thumbs_up')" class="up">👍 Helpful</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div id="uploadModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Upload New SOP Document</div>
+            <div class="modal-body">
+                <div class="filter-group">
+                    <label for="docName">Document ID (e.g., SOP-AD-007)</label>
+                    <input type="text" id="docName" placeholder="SOP-XXX-###">
+                </div>
+                <div class="filter-group">
+                    <label for="sopFile">Select PDF File</label>
+                    <input type="file" id="sopFile" accept=".pdf">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="cancel" onclick="closeUploadModal()">Cancel</button>
+                <button onclick="uploadSOP()">📤 Upload</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script -->
+    <script>
+        const API_ENDPOINT = 'https://' + window.location.hostname.split('.')[0] + '.execute-api.ap-south-1.amazonaws.com/poc';
+        const COGNITO_DOMAIN = 'sop-rag-poc-' + '123456789';  // Will be replaced
+        const CLIENT_ID = '';  // Will be populated from CloudFormation outputs
+
+        let currentSessionId = generateUUID();
+        let currentAnswer = null;
+        let userToken = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            loadConfig();
+        });
+
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        function loadConfig() {
+            // In production, these would come from CloudFormation outputs
+            console.log('Configuration loaded');
+        }
+
+        function checkAuth() {
+            const token = localStorage.getItem('id_token');
+            const authStatus = document.getElementById('auth-status');
+
+            if (!token) {
+                authStatus.textContent = 'Not Authenticated';
+                authStatus.className = 'status-badge error';
+                redirectToLogin();
+            } else {
+                userToken = token;
+                authStatus.textContent = 'Authenticated';
+                authStatus.className = 'status-badge indexed';
+                
+                // Check if user is admin
+                checkAdminStatus();
+            }
+        }
+
+        function checkAdminStatus() {
+            const token = localStorage.getItem('id_token');
+            if (token) {
+                // Decode JWT to check groups
+                const payload = JSON.parse(atob(token.split('.')[1]));
+                const isAdmin = payload['cognito:groups'] && payload['cognito:groups'].includes('Admins');
+                
+                if (isAdmin) {
+                    document.getElementById('adminSection').style.display = 'block';
+                }
+            }
+        }
+
+        function redirectToLogin() {
+            // Redirect to Cognito hosted UI
+            const redirectUri = window.location.href.split('?')[0];
+            const cognitoUrl = `https://${COGNITO_DOMAIN}.auth.ap-south-1.amazoncognito.com/oauth2/authorize?response_type=code&client_id=${CLIENT_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=openid+email+profile`;
+            window.location.href = cognitoUrl;
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                askQuestion();
+            }
+        }
+
+        async function askQuestion() {
+            const question = document.getElementById('questionInput').value.trim();
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const platformFilter = document.getElementById('platformFilter').value;
+
+            if (!question) {
+                alert('Please enter a question');
+                return;
+            }
+
+            // Add user message to chat
+            addMessage(question, 'user');
+            document.getElementById('questionInput').value = '';
+
+            // Show loading
+            const loadingMsg = addMessage('Thinking...', 'assistant');
+            const sendBtn = document.getElementById('sendBtn');
+            sendBtn.disabled = true;
+
+            try {
+                const response = await fetch(`${API_ENDPOINT}/api/ask`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${userToken}`
+                    },
+                    body: JSON.stringify({
+                        question,
+                        category: categoryFilter || null,
+                        platform: platformFilter || null,
+                        session_id: currentSessionId
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                // Remove loading message
+                loadingMsg.remove();
+
+                // Add answer
+                const answerHtml = `
+                    <div class="message-content">
+                        <div>${data.answer}</div>
+                        ${data.citations && data.citations.length > 0 ? `
+                            <div class="citations">
+                                <strong>📚 Sources:</strong>
+                                ${data.citations.map(c => 
+                                    `<div class="citation-item"><strong>${c.doc_id}</strong> - ${c.section} (Page ${c.page}, ${(c.similarity * 100).toFixed(0)}% match)</div>`
+                                ).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                    <div class="feedback-buttons">
+                        <button class="feedback-btn up" onclick="showFeedback('thumbs_up', '${data.session_id}')">👍 Helpful</button>
+                        <button class="feedback-btn down" onclick="showFeedback('thumbs_down', '${data.session_id}')">👎 Not Helpful</button>
+                    </div>
+                `;
+
+                const assistantMsg = document.createElement('div');
+                assistantMsg.className = 'message assistant';
+                assistantMsg.innerHTML = answerHtml;
+                document.getElementById('messagesContainer').appendChild(assistantMsg);
+
+                currentAnswer = data;
+                scrollToBottom();
+
+            } catch (error) {
+                loadingMsg.remove();
+                addMessage(`Error: ${error.message}`, 'error');
+            } finally {
+                sendBtn.disabled = false;
+                document.getElementById('questionInput').focus();
+            }
+        }
+
+        function addMessage(text, type) {
+            const container = document.getElementById('messagesContainer');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${type}`;
+            msgDiv.innerHTML = `<div class="message-content">${escapeHtml(text)}</div>`;
+            container.appendChild(msgDiv);
+            scrollToBottom();
+            return msgDiv;
+        }
+
+        function scrollToBottom() {
+            const container = document.getElementById('messagesContainer');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        function showFeedback(type, sessionId) {
+            const modal = document.getElementById('feedbackModal');
+            modal.dataset.feedbackType = type;
+            modal.dataset.sessionId = sessionId;
+            modal.classList.add('show');
+        }
+
+        function closeFeedbackModal() {
+            document.getElementById('feedbackModal').classList.remove('show');
+            document.getElementById('feedbackComments').value = '';
+        }
+
+        async function submitFeedback(type) {
+            const sessionId = document.getElementById('feedbackModal').dataset.sessionId;
+            const comments = document.getElementById('feedbackComments').value;
+
+            try {
+                const response = await fetch(`${API_ENDPOINT}/api/feedback`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${userToken}`
+                    },
+                    body: JSON.stringify({
+                        session_id: sessionId,
+                        feedback_type: type,
+                        comments,
+                        question: currentAnswer?.question || '',
+                        answer_summary: currentAnswer?.answer.substring(0, 300) || ''
+                    })
+                });
+
+                if (response.ok) {
+                    alert('Thank you for your feedback!');
+                    closeFeedbackModal();
+                } else {
+                    throw new Error('Failed to submit feedback');
+                }
+            } catch (error) {
+                alert(`Error: ${error.message}`);
+            }
+        }
+
+        function openUploadModal() {
+            document.getElementById('uploadModal').classList.add('show');
+        }
+
+        function closeUploadModal() {
+            document.getElementById('uploadModal').classList.remove('show');
+            document.getElementById('docName').value = '';
+            document.getElementById('sopFile').value = '';
+        }
+
+        async function uploadSOP() {
+            const docName = document.getElementById('docName').value.trim();
+            const fileInput = document.getElementById('sopFile');
+            const file = fileInput.files[0];
+
+            if (!docName || !file) {
+                alert('Please enter document ID and select a file');
+                return;
+            }
+
+            if (!file.name.endsWith('.pdf')) {
+                alert('Please select a PDF file');
+                return;
+            }
+
+            try {
+                // Get presigned URL
+                const urlResponse = await fetch(`${API_ENDPOINT}/api/upload-url`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${userToken}`
+                    },
+                    body: JSON.stringify({ doc_id: docName })
+                });
+
+                if (!urlResponse.ok) throw new Error('Failed to get upload URL');
+
+                const { upload_url } = await urlResponse.json();
+
+                // Upload file
+                const uploadResponse = await fetch(upload_url, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/pdf' },
+                    body: file
+                });
+
+                if (uploadResponse.ok) {
+                    alert('SOP uploaded successfully! Processing will start automatically.');
+                    closeUploadModal();
+                    // Refresh document list
+                    loadDocuments();
+                } else {
+                    throw new Error('Upload failed');
+                }
+            } catch (error) {
+                alert(`Error: ${error.message}`);
+            }
+        }
+
+        async function openAdminPanel() {
+            alert('Document list feature coming soon. Use AWS Console to monitor ingestion.');
+            await loadDocuments();
+        }
+
+        async function loadDocuments() {
+            try {
+                const response = await fetch(`${API_ENDPOINT}/api/docs`, {
+                    headers: { 'Authorization': `Bearer ${userToken}` }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('Documents:', data);
+                    // Display in admin panel
+                }
+            } catch (error) {
+                console.error('Failed to load documents:', error);
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('id_token');
+            window.location.href = window.location.origin;
+        }
+    </script>
+</body>
+</html>

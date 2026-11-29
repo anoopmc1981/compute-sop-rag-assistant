@@ -1,21 +1,6 @@
 version = 0.1
-[default]
+
 [default.build]
 cwd = "."
 supported_runtimes = ["python3.12"]
 build_dir = ".aws-sam/build"
-
-[default.validate]
-parameters = "--template template.yaml"
-
-[default.deploy]
-region = "ap-south-1"
-confirm_changeset = true
-capabilities = "CAPABILITY_IAM"
-image_repositories = []
-parameter_overrides = "Environment=poc SOPBucketName=sop-rag-docs VectorBucketName=sop-rag-vectors FrontendBucketName=sop-rag-frontend LogRetentionDays=30"
-stack_name = "sop-rag-poc"
-s3_bucket = "aws-sam-cli-managed-default-samclisourcebucket"
-s3_prefix = "sop-rag-deployment"
-signing_profiles = []
-

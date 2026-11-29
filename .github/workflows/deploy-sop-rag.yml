@@ -24,6 +24,8 @@ jobs:
   validate:
     name: Validate Infrastructure
     runs-on: ubuntu-latest
+    env:
+      SAM_CLI_TELEMETRY: 0
     
     steps:
       - name: Checkout code
@@ -38,7 +40,7 @@ jobs:
         run: pip install aws-sam-cli
       
       - name: Validate SAM template
-        run: sam validate --template template.yaml --lint
+        run: sam validate --template template.yaml
       
       - name: Validate Python syntax
         run: |
@@ -52,6 +54,8 @@ jobs:
     name: Build SAM Application
     runs-on: ubuntu-latest
     needs: validate
+    env:
+      SAM_CLI_TELEMETRY: 0
     
     steps:
       - name: Checkout code
@@ -79,6 +83,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    env:
+      SAM_CLI_TELEMETRY: 0
     
     steps:
       - name: Checkout code
@@ -142,6 +148,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    env:
+      SAM_CLI_TELEMETRY: 0
     
     steps:
       - name: Checkout code

@@ -71,7 +71,7 @@ Globals:
     Timeout: 60
     MemorySize: 512
     Runtime: python3.12
-    Architectures: [arm64]
+    Architectures: [x86_64]
     Environment:
       Variables:
         ENVIRONMENT: !Ref Environment

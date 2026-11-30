@@ -3,11 +3,6 @@ name: Deploy SOP RAG Assistant to AWS
 on:
   push:
     branches: [main, develop]
-    paths:
-      - 'template.yaml'
-      - 'src/lambda/**'
-      - 'frontend/**'
-      - '.github/workflows/deploy-sop-rag.yml'
   pull_request:
     branches: [main, develop]
   workflow_dispatch:

@@ -95,7 +95,7 @@ jobs:
           sam deploy \
             --stack-name sop-rag-prod \
             --region ${{ env.AWS_REGION }} \
-            --s3-bucket sop-rag-deploy-artifacts \
+            --s3-bucket sop-rag-deploy-artifacts-471533886200 \
             --parameter-overrides \
               Environment=prod \
               SOPBucketName=sop-rag-docs \
